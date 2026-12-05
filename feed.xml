@@ -3,12 +3,44 @@
     <title>Jiucheng Zang · Blog</title>
     <link href="https://blog.jiucheng-zang.ca/feed.xml" rel="self" />
     <link href="https://blog.jiucheng-zang.ca" />
-    <updated>2026-11-28T22:07:11-05:00</updated>
+    <updated>2026-12-05T14:59:00-05:00</updated>
     <author>
         <name>Jiucheng Zang</name>
     </author>
     <id>https://blog.jiucheng-zang.ca</id>
 
+    <entry>
+        <title>Beyond the Pale Blue Dot</title>
+        <author>
+            <name>Jiucheng Zang</name>
+        </author>
+        <link href="https://blog.jiucheng-zang.ca/beyond-the-pale-blue-dot/index.html"/>
+        <id>https://blog.jiucheng-zang.ca/beyond-the-pale-blue-dot/index.html</id>
+
+        <updated>2026-12-05T14:59:00-05:00</updated>
+            <summary type="html">
+                <![CDATA[
+                    Everything we have ever known—our civilizations, cultures, conflicts, discoveries, and dreams—exists on a tiny, beautiful blue sphere drifting through an overwhelmingly silent universe. As far as we know, Earth is the only place where matter has evolved into intelligence capable of contemplating its own existence.
+                ]]>
+            </summary>
+        <content type="html">
+            <![CDATA[
+                
+  <p>
+    Everything we have ever known—our civilizations, cultures, conflicts, discoveries, and dreams—exists on a tiny, beautiful blue sphere drifting through an overwhelmingly silent universe.<br><br>As far as we know, Earth is the only place where matter has evolved into intelligence capable of contemplating its own existence. We are a part of the universe that has learned to understand itself. Yet all of this exists on a single, fragile planet.<br>
+  </p>
+
+    <figure class="post__image post__image--center">
+      <img loading="lazy" src="https://blog.jiucheng-zang.ca/media/posts/27/art002e008487~large.jpg" height="1440" width="1920" alt="Mission: Artemis II"  sizes="(max-width: 1920px) 100vw, 1920px" srcset="https://blog.jiucheng-zang.ca/media/posts/27/responsive/art002e008487~large-xs.webp 640w ,https://blog.jiucheng-zang.ca/media/posts/27/responsive/art002e008487~large-sm.webp 768w ,https://blog.jiucheng-zang.ca/media/posts/27/responsive/art002e008487~large-md.webp 1024w ,https://blog.jiucheng-zang.ca/media/posts/27/responsive/art002e008487~large-lg.webp 1366w ,https://blog.jiucheng-zang.ca/media/posts/27/responsive/art002e008487~large-xl.webp 1600w ,https://blog.jiucheng-zang.ca/media/posts/27/responsive/art002e008487~large-2xl.webp 1920w">
+      <figcaption>Credit: NASA / Johnson Space Center</figcaption>
+    </figure>
+
+  <p>
+    Becoming a multiplanetary species is not about abandoning Earth, but preserving life, expanding human knowledge, and ensuring that our collective story does not end with the fate of one planet.<br><br>To me, Starship represents more than an engineering achievement. It embodies humanity's ambition to transcend its planetary boundaries.<br><br>My own experience with Waterloo Rocketry has made this ambition feel more tangible. Working on rocket software and telemetry gave me an appreciation for the enormous engineering effort behind even a small step toward space. Every calculation, every line of code, and every successful launch contributes to something greater.<br><br>This curiosity also motivated me to develop <a href="https://github.com/zangjiucheng/orbitopt">OrbitOpt</a>, an open-source orbital optimization toolkit that brings together mathematics, computing, and spaceflight (I may dedicate a future article to its development and the ideas behind it :D)&nbsp;<br><br>We explore not because Earth is insufficient, but because existence is extraordinary, intelligence may be rare, and the unknown is worth discovering.<br><br>We are but a grain of sand in the vast darkness of space, yet we are Human....&nbsp;
+  </p>
+            ]]>
+        </content>
+    </entry>
     <entry>
         <title>Finding a Waterloo Co-op When You&#x27;re Not in the Top 10%</title>
         <author>
