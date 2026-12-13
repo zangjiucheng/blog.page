@@ -37,8 +37,16 @@
 </image:image>
 </url>
 <url>
+<loc>https://blog.jiucheng-zang.ca/beyond-the-gil-fixing-a-data-race-in-cpython/</loc>
+<lastmod>2026-12-12T19:23:11-05:00</lastmod>
+<image:image>
+<image:loc>https://blog.jiucheng-zang.ca/media/posts/28/Golden-Python-Around-an-Unlocked-Padlock.png</image:loc>
+<image:title><![CDATA[Meta at PyCon US 2025 Sticker]]></image:title>
+</image:image>
+</url>
+<url>
 <loc>https://blog.jiucheng-zang.ca/beyond-the-pale-blue-dot/</loc>
-<lastmod>2026-12-05T15:01:43-05:00</lastmod>
+<lastmod>2026-12-12T19:21:40-05:00</lastmod>
 <image:image>
 <image:loc>https://blog.jiucheng-zang.ca/media/posts/27/art002e008487~large.jpg</image:loc>
 <image:title><![CDATA[Mission: Artemis II]]></image:title>

@@ -3,12 +3,66 @@
     <title>Jiucheng Zang · Blog</title>
     <link href="https://blog.jiucheng-zang.ca/feed.xml" rel="self" />
     <link href="https://blog.jiucheng-zang.ca" />
-    <updated>2026-12-05T15:17:51-05:00</updated>
+    <updated>2026-12-12T19:23:11-05:00</updated>
     <author>
         <name>Jiucheng Zang</name>
     </author>
     <id>https://blog.jiucheng-zang.ca</id>
 
+    <entry>
+        <title>Beyond the GIL: Fixing a Data Race in CPython</title>
+        <author>
+            <name>Jiucheng Zang</name>
+        </author>
+        <link href="https://blog.jiucheng-zang.ca/beyond-the-gil-fixing-a-data-race-in-cpython/index.html"/>
+        <id>https://blog.jiucheng-zang.ca/beyond-the-gil-fixing-a-data-race-in-cpython/index.html</id>
+
+        <updated>2026-12-12T19:10:00-05:00</updated>
+            <summary type="html">
+                <![CDATA[
+                    <p>Removing the Global Interpreter Lock (GIL) is one of the most significant architectural changes in Python’s history. However, enabling true parallelism requires reconsidering many assumptions that have existed within CPython for decades.</p><p>Earlier this year, I contributed a fix to CPython’s free-threaded garbage collector (<a href="https://github.com/python/cpython/pull/151766">PR #151766</a>).</p><p><em>Free-threaded Python (No-GIL). AI-assisted recreation of a
+sticker believed to have been distributed by Meta Pycon US 2025
+<figure class="post__image"><img loading="lazy" src="https://blog.jiucheng-zang.ca/media/posts/28/Golden-Python-Around-an-Unlocked-Padlock.png" alt="Meta at PyCon US 2025 Sticker" width="1254" height="1254" sizes="(max-width: 1920px) 100vw, 1920px" srcset="https://blog.jiucheng-zang.ca/media/posts/28/responsive/Golden-Python-Around-an-Unlocked-Padlock-xs.webp 640w ,https://blog.jiucheng-zang.ca/media/posts/28/responsive/Golden-Python-Around-an-Unlocked-Padlock-sm.webp 768w ,https://blog.jiucheng-zang.ca/media/posts/28/responsive/Golden-Python-Around-an-Unlocked-Padlock-md.webp 1024w ,https://blog.jiucheng-zang.ca/media/posts/28/responsive/Golden-Python-Around-an-Unlocked-Padlock-lg.webp 1366w ,https://blog.jiucheng-zang.ca/media/posts/28/responsive/Golden-Python-Around-an-Unlocked-Padlock-xl.webp 1600w ,https://blog.jiucheng-zang.ca/media/posts/28/responsive/Golden-Python-Around-an-Unlocked-Padlock-2xl.webp 1920w"></figure>
+based on a photograph from my personal collection.</em></p>
+                ]]>
+            </summary>
+        <content type="html">
+            <![CDATA[
+                <p>Removing the Global Interpreter Lock (GIL) is one of the most significant architectural changes in Python’s history. However, enabling true parallelism requires reconsidering many assumptions that have existed within CPython for decades.</p><p>Earlier this year, I contributed a fix to CPython’s free-threaded garbage collector (<a href="https://github.com/python/cpython/pull/151766">PR #151766</a>).</p><p><em>Free-threaded Python (No-GIL). AI-assisted recreation of a
+sticker believed to have been distributed by Meta Pycon US 2025
+<figure class="post__image"><img loading="lazy" src="https://blog.jiucheng-zang.ca/media/posts/28/Golden-Python-Around-an-Unlocked-Padlock.png" alt="Meta at PyCon US 2025 Sticker" width="1254" height="1254" sizes="(max-width: 1920px) 100vw, 1920px" srcset="https://blog.jiucheng-zang.ca/media/posts/28/responsive/Golden-Python-Around-an-Unlocked-Padlock-xs.webp 640w ,https://blog.jiucheng-zang.ca/media/posts/28/responsive/Golden-Python-Around-an-Unlocked-Padlock-sm.webp 768w ,https://blog.jiucheng-zang.ca/media/posts/28/responsive/Golden-Python-Around-an-Unlocked-Padlock-md.webp 1024w ,https://blog.jiucheng-zang.ca/media/posts/28/responsive/Golden-Python-Around-an-Unlocked-Padlock-lg.webp 1366w ,https://blog.jiucheng-zang.ca/media/posts/28/responsive/Golden-Python-Around-an-Unlocked-Padlock-xl.webp 1600w ,https://blog.jiucheng-zang.ca/media/posts/28/responsive/Golden-Python-Around-an-Unlocked-Padlock-2xl.webp 1920w"></figure>
+based on a photograph from my personal collection.</em></p>
+
+<h2 id="the-problem">The Problem</h2>
+<p>In <code>Modules/gcmodule.c</code>, <code>gc_get_stats_impl()</code> retrieves garbage collection statistics through direct struct copies:</p><pre><code class="language-c">stats[0] = gcstate-&gt;generation_stats-&gt;young.items[
+    gcstate-&gt;generation_stats-&gt;young.index
+];
+</code></pre>
+<p>Meanwhile, <code>gc_collect_main()</code> in <code>Python/gc_free_threading.c</code> modifies the same underlying statistics:</p><pre><code class="language-c">stats-&gt;collections++;
+stats-&gt;collected += m;
+stats-&gt;uncollectable += n;
+stats-&gt;duration += duration;
+</code></pre>
+<p>These operations were unsynchronized. More importantly, the collector updates its statistics after the stop-the-world phase, allowing concurrent readers to access the same memory.</p><p>Without the GIL, this constitutes a data race under the C memory model.</p><h2 id="the-fix">The Fix</h2>
+<p>I introduced a dedicated mutex into the garbage collector’s runtime state:</p><pre><code class="language-c">#ifdef Py_GIL_DISABLED
+    PyMutex stats_mutex;
+#endif
+</code></pre>
+<p>Both the reader and writer acquire this mutex before accessing the shared statistics:</p><pre><code class="language-c">PyMutex_Lock(&amp;gcstate-&gt;stats_mutex);
+
+/* Read or update generation statistics */
+
+PyMutex_Unlock(&amp;gcstate-&gt;stats_mutex);
+</code></pre>
+<p>This ensures a consistent snapshot while leaving traditional GIL-enabled builds unaffected.</p><p>Using ThreadSanitizer (TSAN), I reproduced the race on Linux and verified the fix. A regression test was also introduced to exercise concurrent calls to <code>gc.collect()</code> and <code>gc.get_stats()</code>.</p><p>Following code review with CPython developers, the patch was merged upstream.</p><p>What fascinates me about working on CPython is how a seemingly simple Python function reveals complex interactions between concurrency, memory management, and runtime architecture.</p><p>Removing the GIL is not simply removing a lock. It is rethinking the assumptions behind an entire runtime.</p><p><strong>References</strong></p><ul>
+<li><a href="https://github.com/python/cpython/issues/151646">GitHub Issue #151646</a></li>
+<li><a href="https://github.com/python/cpython/pull/151766">Merged Pull Request #151766</a></li>
+<li><a href="https://peps.python.org/pep-0703/">PEP 703 — Making the Global Interpreter Lock Optional in CPython</a></li>
+</ul>
+
+            ]]>
+        </content>
+    </entry>
     <entry>
         <title>Beyond the Pale Blue Dot</title>
         <author>
